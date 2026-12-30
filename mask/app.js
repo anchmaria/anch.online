@@ -2,23 +2,28 @@ import { Engine } from './engine.js';
 const MB = './mediabunny.min.js';
 const $ = id => document.getElementById(id);
 
-const ZERO = {smooth:0,texture:.5,even:0,under:0,matte:0,glow:0,blush:0,lips:0,contour:0,eyes:0,liner:0,teeth:0,lipColor:'#c4616a',blushColor:'#f08a80'};
+const ZERO = {slim:0,lift:0,fox:0,eyeSize:0,lipSize:0,brow:0,lash:0,shadow:0,gloss:0,smooth:0,texture:.5,even:0,under:0,matte:0,glow:0,blush:0,lips:0,contour:0,eyes:0,liner:0,teeth:0,lipColor:'#c4616a',blushColor:'#f08a80'};
 const MASKS = [
-  ['clean','Чистая кожа',{smooth:.8,texture:.45,even:.45,under:.6,matte:.4,eyes:.2,teeth:.2}],
-  ['porcelain','Фарфор',{smooth:1,texture:.12,even:.8,under:.9,matte:.6,glow:.25,eyes:.4,teeth:.4,lips:.15,lipColor:'#cf7480'}],
-  ['glow','Сияние',{smooth:.9,texture:.3,even:.5,under:.75,matte:.1,glow:.9,blush:.3,lips:.25,eyes:.4,teeth:.3,lipColor:'#d0707a'}],
-  ['matte','Матовая',{smooth:.95,texture:.3,even:.7,under:.7,matte:1,contour:.35,eyes:.3,teeth:.3}],
-  ['fresh','Свежесть',{smooth:.85,texture:.35,even:.5,under:.8,matte:.3,glow:.45,blush:.7,lips:.5,eyes:.5,teeth:.4,lipColor:'#e0706a',blushColor:'#ff8a78'}],
-  ['nude','Нюд',{smooth:.9,texture:.3,even:.6,under:.75,matte:.5,glow:.3,blush:.25,lips:.6,contour:.55,eyes:.4,liner:.25,teeth:.3,lipColor:'#b5766a',blushColor:'#d98c78'}],
-  ['evening','Вечер',{smooth:1,texture:.25,even:.7,under:.9,matte:.5,glow:.5,blush:.4,lips:.85,contour:.75,eyes:.7,liner:.9,teeth:.5,lipColor:'#8f2436',blushColor:'#d9756e'}],
+  ['natural','Естественная',{slim:.45,lift:.5,eyeSize:.35,fox:.25,lipSize:.35,brow:.4,lash:.5,shadow:.15,gloss:.45,lips:.3,smooth:.65,texture:.7,even:.3,under:1,matte:.25,glow:.25,blush:.3,eyes:.5,contour:.2,teeth:.25,lipColor:'#b86463',blushColor:'#ee8272'}],
+  ['fox','Лисий взгляд',{slim:.7,lift:.8,eyeSize:.35,fox:1,lipSize:.55,brow:.65,lash:.95,shadow:.65,liner:.6,gloss:.7,lips:.5,smooth:.7,texture:.6,even:.35,under:1,matte:.3,glow:.35,blush:.35,eyes:.65,contour:.55,teeth:.3,lipColor:'#a8605a',blushColor:'#d98570'}],
+  ['shine','Сияние',{slim:.5,lift:.6,eyeSize:.45,fox:.45,lipSize:.6,brow:.45,lash:.7,shadow:.25,gloss:1,lips:.45,smooth:.7,texture:.6,even:.3,under:1,matte:0,glow:.9,blush:.5,eyes:.6,contour:.3,teeth:.35,lipColor:'#c2656a',blushColor:'#f2806e'}],
+  ['doll','Кукольная',{slim:.7,lift:.6,eyeSize:1,fox:.3,lipSize:.7,brow:.4,lash:1,shadow:.2,gloss:.85,lips:.55,smooth:.8,texture:.5,even:.4,under:1,matte:.2,glow:.45,blush:.75,eyes:.8,contour:.15,teeth:.4,lipColor:'#c85a66',blushColor:'#f57a78'}],
+  ['sculpt','Подтяжка',{slim:1,lift:1,eyeSize:.35,fox:.6,lipSize:.45,brow:.55,lash:.6,shadow:.35,gloss:.45,lips:.4,smooth:.75,texture:.6,even:.35,under:1,matte:.4,glow:.4,blush:.2,eyes:.5,contour:.85,teeth:.3,lipColor:'#a85f5a',blushColor:'#cf7d68'}],
+  ['evening','Вечер',{slim:.7,lift:.7,eyeSize:.45,fox:.85,lipSize:.55,brow:.75,lash:1,shadow:.95,liner:.95,gloss:.6,lips:.85,smooth:.75,texture:.55,even:.4,under:1,matte:.35,glow:.4,blush:.35,eyes:.75,contour:.65,teeth:.45,lipColor:'#86283a',blushColor:'#cf6f62'}],
+  ['skin','Только кожа',{smooth:.65,texture:.7,even:.3,under:1,matte:.25,glow:.15,eyes:.2}],
 ].map(([id,name,p])=>({id,name,p:{...ZERO,...p}}));
-const FINE = [['smooth','Гладкость кожи'],['texture','Живая текстура'],['even','Ровный тон'],['under','Круги под глазами'],['matte','Убрать блеск'],['glow','Сияние'],['blush','Румянец'],['contour','Скулы'],['lips','Помада'],['eyes','Яркость глаз'],['liner','Стрелки'],['teeth','Белизна зубов']];
+const GROUPS = [
+  ['Овал',[['slim','Тоньше овал'],['lift','Подтяжка'],['contour','Скулы']]],
+  ['Глаза',[['fox','Лисий взгляд'],['eyeSize','Больше глаза'],['lash','Тушь'],['liner','Стрелки'],['shadow','Тени'],['eyes','Яркость глаз'],['under','Синяки под глазами']]],
+  ['Брови и губы',[['brow','Брови'],['lipSize','Объём губ'],['gloss','Блеск губ'],['lips','Помада'],['teeth','Белизна зубов']]],
+  ['Кожа',[['smooth','Гладкость кожи'],['texture','Живая текстура'],['even','Ровный тон'],['matte','Убрать блеск'],['glow','Сияние'],['blush','Румянец']]]];
+const FINE = GROUPS.flatMap(g=>g[1]);
 const LIPS = [['#c4616a','Розовый'],['#e0706a','Коралл'],['#b5766a','Нюд'],['#a8323e','Красный'],['#8f2436','Вино'],['#7a4a45','Шоколад']];
 
-const st = {id:'clean',p:{...MASKS[0].p},strength:80};
+const st = {id:'natural',p:{...MASKS[0].p},strength:80};
 const store = (k,v)=>{ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch{ return null; } };
 const mine = store('mask-mine'); if(mine&&mine.lipColor) MASKS.push({id:'mine',name:'Моя',p:{...ZERO,...mine}});
-const last = store('mask-last'); if(last&&last.p){ st.id=last.id; st.p={...ZERO,...last.p}; st.strength=last.strength??80; }
+const last = store('mask-last2'); if(last&&last.p){ st.id=last.id; st.p={...ZERO,...last.p}; st.strength=last.strength??80; }
 
 let eng, file, url, busy=false, dirty=false, compare=false, exporting=false, conv=null, result=null, thumbsFor=-1, ready=false, live=false, shot=null;
 const v = $('v');
@@ -35,7 +40,7 @@ const note = (t)=>{ $('note').hidden=!t; $('note').textContent=t||''; };
 const fillRange = e => e.style.setProperty('--v',(e.value-e.min)/(e.max-e.min)*100+'%');
 const paint = ()=>eng&&eng.render(compare?ZERO:st.p, compare?0:st.strength/100);
 
-function invalidate(){ result=null; $('save').hidden=true; $('go').hidden=false; store('mask-last',st); }
+function invalidate(){ result=null; $('save').hidden=true; $('go').hidden=false; store('mask-last2',st); }
 
 function buildRow(){
   $('row').replaceChildren(...MASKS.map(m=>{
@@ -50,13 +55,14 @@ function sync(){
   $('strength').value=st.strength; $('so').textContent=st.strength; fillRange($('strength'));
   for(const b of $('cols').querySelectorAll('button')) b.setAttribute('aria-pressed',b.dataset.c===st.p.lipColor);
 }
-for(const [k,name] of FINE){
+for(const [title,items] of GROUPS){ const h=document.createElement('h3'); h.textContent=title; $('fine').append(h);
+ for(const [k,name] of items){
   const l=document.createElement('label'); l.className='sl';
   const s=document.createElement('span'), o=document.createElement('output'), i=document.createElement('input');
   s.textContent=name; i.type='range'; i.min=0; i.max=100; i.id='f-'+k;
   i.oninput=()=>{ st.p[k]=i.value/100; o.textContent=i.value; fillRange(i); paint(); invalidate(); };
   l.append(s,o,i); $('fine').append(l);
-}
+ }}
 for(const [c,name] of LIPS){
   const b=document.createElement('button'); b.style.background=c; b.dataset.c=c; b.setAttribute('aria-label',name);
   b.onclick=()=>{ st.p.lipColor=c; if(st.p.lips<.3) st.p.lips=.5; sync(); paint(); invalidate(); }; $('cols').append(b);
@@ -76,8 +82,9 @@ async function step(){
   if(busy||exporting||!ready||!v.videoWidth){ dirty=true; return; }
   busy=true; dirty=false;
   try{
-    const [W,H]=size(v.videoWidth,v.videoHeight);
-    await eng.setFrame((c,w,h)=>c.drawImage(v,0,0,w,h),W,H);
+    const play=!v.paused, k=play?Math.min(1,600/Math.min(v.videoWidth,v.videoHeight)):1; eng.setLevel(play?1:0);
+    const [W,H]=size(v.videoWidth*k,v.videoHeight*k);
+    await eng.setFrame(v,W,H);
     if(!exporting){ paint(); note(eng.lm?'':'Лицо в этом кадре не найдено'); if(eng.lm&&thumbsFor<0) thumbs(); }
   }catch(e){ console.error(e); note('Не получилось обработать кадр'); }
   busy=false;
@@ -113,7 +120,7 @@ async function open(f){
 }
 v.onseeked=step;
 v.onplay=()=>{ $('play').textContent='Пауза'; next(); };
-v.onpause=()=>$('play').textContent='Смотреть';
+v.onpause=()=>{ $('play').textContent='Смотреть'; step(); };
 v.ontimeupdate=()=>{ if(v.duration){ $('seek').value=v.currentTime/v.duration*1000; fillRange($('seek')); } };
 $('seek').oninput=e=>{ fillRange(e.target); if(v.duration&&!exporting) v.currentTime=e.target.value/1000*v.duration; };
 $('play').onclick=()=>{ if(exporting||!ready) return; v.muted=false; v.paused?v.play().catch(()=>0):v.pause(); };
@@ -140,7 +147,7 @@ $('go').onclick=async()=>{
     const track=await input.getPrimaryVideoTrack(); if(!track) throw new Error('no track');
     const [W,H]=size(v.videoWidth,v.videoHeight), rate=Math.round(16e6*Math.max(.35,W*H/2073600));
     const codec=await M.canEncodeVideo('avc',{width:W,height:H,bitrate:rate})?'avc':'vp9';
-    eng.reset();
+    eng.reset(); eng.setLevel(0);
     conv=await M.Conversion.init({input,output,showWarnings:false,video:{
       codec,bitrate:rate,width:W,height:H,fit:'fill',allowRotationMetadata:false,forceTranscode:true,processedWidth:W,processedHeight:H,
       process:async smp=>{ await eng.setFrame((c,w,h)=>smp.draw(c,0,0,w,h),W,H); eng.render(p,s); return eng.canvas; }}});
@@ -169,7 +176,7 @@ $('raw').onclick=async()=>{ try{ await saveFile(shot.name,shot); }catch(e){ if(e
 
 // ---------- телесуфлёр ----------
 const tp={wpm:120,size:27,...(store('tp-set')||{})};
-let texts=store('tp-texts')||[], y=0, run=false, stream=null, recorder=null, recT0=0, raf=0, lastT=0, wake=null, counting=0;
+let texts=store('tp-texts')||[], y=0, run=false, stream=null, recorder=null, recT0=0, raf=0, wake=null, counting=0;
 const words=()=>($('txt').value.trim().match(/\S+/g)||[]).length;
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const camNote=t=>{ $('camNote').hidden=!t; $('camNote').textContent=t||''; };
@@ -189,20 +196,25 @@ $('toShoot').onclick=$('reshoot').onclick=shootPage;
 $('back').onclick=()=>{ $('shoot').hidden=true; $(file?'work':'start').hidden=false; };
 
 function layout(){ $('tpt').style.fontSize=tp.size+'px'; $('spo').textContent=tp.wpm+' слов/мин'; $('fso').textContent=tp.size; place(); }
-function place(){ const top=tp.size*1.35*.7, max=Math.max(0,$('tpt').scrollHeight-tp.size*1.35); y=Math.min(Math.max(y,0),max); $('tpt').style.transform=`translate3d(0,${top-y}px,0)`; return y<max; }
-$('speed').value=tp.wpm; $('fsize').value=tp.size;
-$('speed').oninput=e=>{ tp.wpm=+e.target.value; fillRange(e.target); store('tp-set',tp); layout(); };
-$('fsize').oninput=e=>{ const k=y/($('tpt').scrollHeight||1); tp.size=+e.target.value; fillRange(e.target); store('tp-set',tp); $('tpt').style.fontSize=tp.size+'px'; y=k*$('tpt').scrollHeight; layout(); };
-$('again').onclick=()=>{ y=0; place(); };
-// касание текста: пауза, движение пальцем: перемотка
+let anim=null;
+const lineH=()=>tp.size*1.35, maxY=()=>Math.max(0,$('tpt').scrollHeight-lineH()), pos=q=>`translate3d(0,${lineH()*.7-q}px,0)`;
+const rate=()=>$('tpt').scrollHeight/(Math.max(1,words())/tp.wpm*60); // пикселей в секунду
+function hold(){ if(anim){ y=Math.min(anim.y1,anim.y0+(anim.currentTime||0)/1000*anim.v); anim.onfinish=null; anim.cancel(); anim=null; } }
+function place(){
+  hold(); const max=maxY(); y=Math.min(Math.max(y,0),max); $('tpt').style.transform=pos(y);
+  if(run&&!drag&&y<max){ const v=rate(); anim=$('tpt').animate([{transform:pos(y)},{transform:pos(max)}],{duration:(max-y)/v*1000,easing:'linear',fill:'forwards'}); Object.assign(anim,{y0:y,y1:max,v}); anim.onfinish=()=>{ run=false; place(); }; }
+}
 let drag=null;
-$('tp').onpointerdown=e=>{ drag={y:e.clientY,at:y,moved:false}; try{ $('tp').setPointerCapture(e.pointerId); }catch{} };
+$('speed').value=tp.wpm; $('fsize').value=tp.size;
+$('speed').oninput=e=>{ hold(); tp.wpm=+e.target.value; fillRange(e.target); store('tp-set',tp); layout(); };
+$('fsize').oninput=e=>{ hold(); const k=y/($('tpt').scrollHeight||1); tp.size=+e.target.value; fillRange(e.target); store('tp-set',tp); $('tpt').style.fontSize=tp.size+'px'; y=k*$('tpt').scrollHeight; layout(); };
+$('again').onclick=()=>{ hold(); y=0; place(); };
+// касание текста: пауза, движение пальцем: перемотка
+$('tp').onpointerdown=e=>{ hold(); drag={y:e.clientY,at:y,moved:false}; try{ $('tp').setPointerCapture(e.pointerId); }catch{} };
 $('tp').onpointermove=e=>{ if(!drag) return; const d=e.clientY-drag.y; if(Math.abs(d)>6) drag.moved=true; if(drag.moved){ y=drag.at-d; place(); } };
-$('tp').onpointerup=()=>{ if(drag&&!drag.moved&&!counting){ run=!run; if(!recorder) camNote(run?'':'Текст на паузе. Нажмите на него, чтобы продолжить'); } drag=null; };
-$('tp').onpointercancel=()=>{ drag=null; };
-function tick(t){
-  raf=requestAnimationFrame(tick); const dt=Math.min(.6,(t-lastT)/1000); lastT=t;
-  if(run&&!drag){ const n=Math.max(1,words()); y+=$('tpt').scrollHeight/(n/tp.wpm*60)*dt; if(!place()) run=false; }
+$('tp').onpointerup=()=>{ if(drag&&!drag.moved&&!counting){ run=!run; if(!recorder) camNote(run?'':'Текст на паузе. Нажмите на него, чтобы продолжить'); } drag=null; place(); };
+$('tp').onpointercancel=()=>{ drag=null; place(); };
+function tick(){
   if(recorder&&!counting) camNote('● '+mmss((performance.now()-recT0)/1000)+(run?'':' · текст на паузе'));
 }
 function chips(){
@@ -210,14 +222,15 @@ function chips(){
     const cur=()=>st.strength===0?'':st.id; b.setAttribute('aria-pressed',cur()===m.id);
     b.onclick=()=>{ if(m.id){ st.id=m.id; st.p={...m.p}; if(!st.strength) st.strength=80; } else st.strength=0; invalidate(); sync(); chips(); }; return b; }));
 }
+let liveLv=2;
 async function liveLoop(){
-  const c=$('camv');
+  const c=$('camv'); let ms=0, n=0, odd=false;
   while(live){
-    if(ready&&c.videoWidth&&!document.hidden){
-      const k=Math.min(1,720/Math.min(c.videoWidth,c.videoHeight)), W=Math.round(c.videoWidth*k/2)*2, H=Math.round(c.videoHeight*k/2)*2;
-      try{ await eng.setFrame((x,w,h)=>x.drawImage(c,0,0,w,h),W,H); if(live) eng.render(st.p,st.strength/100); }catch(e){ console.error(e); }
-    }
-    await new Promise(r=>requestAnimationFrame(r));
+    await new Promise(r=>{ let ok=false; const go=()=>{ if(!ok){ ok=true; r(); } }; c.requestVideoFrameCallback?c.requestVideoFrameCallback(go):requestAnimationFrame(go); setTimeout(go,250); });
+    if(!live||!ready||!c.videoWidth||document.hidden) continue;
+    const k=Math.min(1,(liveLv===2?540:400)/Math.min(c.videoWidth,c.videoHeight)), W=Math.round(c.videoWidth*k/2)*2, H=Math.round(c.videoHeight*k/2)*2, t0=performance.now();
+    try{ eng.setLevel(liveLv); odd=!odd; await eng.setFrame(c,W,H,liveLv===3&&odd); if(live) eng.render(st.p,st.strength/100); }catch(e){ console.error(e); }
+    ms=ms*.9+(performance.now()-t0)*.1; if(++n>30&&ms>38&&liveLv===2) liveLv=3;
   }
 }
 let loop=Promise.resolve(), face='user';
@@ -256,14 +269,14 @@ $('openCam').onclick=async()=>{
   y=0; run=false; fillRange($('speed')); fillRange($('fsize')); chips(); layout();
   while(busy) await new Promise(r=>setTimeout(r,20));
   live=true; $('cam').prepend($('view')); showCam('user');
-  lastT=performance.now(); raf=requestAnimationFrame(tick);
+  raf=setInterval(tick,250);
   try{ wake=await navigator.wakeLock?.request('screen'); }catch{}
   try{ await engine(camNote); if(!recorder) camNote('Нажмите на красную кнопку: отсчёт, и текст пойдёт сам. Во время записи коснитесь экрана, чтобы поменять скорость'); }
   catch(e){ console.error(e); camNote('Маска не загрузилась. Проверьте интернет'); }
   if(live) loop=liveLoop();
 };
 async function closeCam(){
-  live=false; run=false; counting=0; $('count').textContent=''; cancelAnimationFrame(raf); await loop;
+  live=false; run=false; counting=0; $('count').textContent=''; clearInterval(raf); hold(); await loop;
   stream?.getTracks().forEach(t=>t.stop()); stream=null; $('camv').srcObject=null; try{ wake?.release(); }catch{} wake=null;
   $('stage').prepend($('view')); $('cam').hidden=true; $('cam').classList.remove('rec','peek'); $('rec').classList.remove('on'); document.body.style.overflow=''; camNote('');
 }
@@ -276,7 +289,7 @@ $('rec').onclick=async()=>{
   if(counting){ counting=0; $('count').textContent=''; $('rec').classList.remove('on'); $('cam').classList.remove('rec'); return; }
   if(recorder){ recorder.stop(); return; }
   if(!stream) return;
-  $('rec').classList.add('on'); $('cam').classList.add('rec'); $('rec').setAttribute('aria-label','Остановить запись'); camNote(''); run=false; y=0; place();
+  $('rec').classList.add('on'); $('cam').classList.add('rec'); $('rec').setAttribute('aria-label','Остановить запись'); camNote(''); run=false; hold(); y=0; place();
   const me=counting=Math.random();
   for(const n of [3,2,1]){ $('count').textContent=n; await new Promise(r=>setTimeout(r,800)); if(counting!==me) return; }
   counting=0; $('count').textContent='';
@@ -291,7 +304,7 @@ $('rec').onclick=async()=>{
     shot=new File(parts,`sufler-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${/webm/.test(mt)?'webm':'mp4'}`,{type:mt.split(';')[0]});
     open(shot);
   };
-  recorder.start(1000); recT0=performance.now(); run=!!words();
+  recorder.start(1000); recT0=performance.now(); run=!!words(); place();
 };
 
 const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;

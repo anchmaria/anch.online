@@ -66,7 +66,7 @@ main{max-width:1100px;margin:auto;padding-top:env(safe-area-inset-top);padding-b
 #cmp.on{background:var(--acc);color:#3a1018}
 #note{position:absolute;top:12px;left:12px;right:12px;margin:auto;width:fit-content;background:#170710cc;padding:8px 14px;border-radius:18px;font-size:14px;text-align:center}
 #seek{display:block;width:calc(100% - 32px);margin:0 16px}
-#row{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 6px;scrollbar-width:none}
+#row{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;padding:2px 16px 6px;scrollbar-width:none}
 #row button{flex:none;width:84px;padding:0;text-align:center;font-size:13px;color:var(--soft)}
 #row canvas{display:block;width:84px;height:104px;border-radius:14px;background:var(--deep);margin-bottom:6px;border:2px solid transparent}
 #row [aria-pressed=true]{color:var(--ink);font-weight:600}
@@ -85,6 +85,7 @@ summary{min-height:52px;display:flex;align-items:center;justify-content:space-be
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font-size:24px;color:var(--soft)}[open]>summary::after{content:"−"}
 #fine{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 28px}
+#fine h3{grid-column:1/-1;margin:14px 0 0;font-size:18px;font-weight:600}
 #cols{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0 14px}
 #cols button{width:44px;height:44px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
 #cols [aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
