@@ -126,7 +126,7 @@ summary::after{content:"+";font-size:24px;color:var(--soft)}[open]>summary::afte
 #info,#camMsg{margin:0;color:var(--soft);font-size:15px}
 #camMsg{color:var(--ink);background:#4a1a2a;border-radius:18px;padding:14px 16px}
 #cam{position:fixed;inset:0;z-index:5;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#cam #view{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;transform:scaleX(-1)}
+#cam #view{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover}#cam.front #view{transform:scaleX(-1)}
 #tp{position:absolute;top:0;left:0;right:0;height:calc(28% + env(safe-area-inset-top));padding-top:calc(env(safe-area-inset-top) + 4px);background:linear-gradient(#000a 70%,#0000);cursor:grab}
 #tpw{position:relative;height:100%;width:min(80%,460px);margin:auto;overflow:hidden;-webkit-mask:linear-gradient(#0008,#000 14%,#000 45%,#0000);mask:linear-gradient(#0008,#000 14%,#000 45%,#0000)}
 #tpt{position:absolute;left:0;right:0;top:0;white-space:pre-wrap;overflow-wrap:break-word;text-align:center;font-weight:500;line-height:1.35;color:#fff;will-change:transform}
@@ -142,7 +142,13 @@ summary::after{content:"+";font-size:24px;color:var(--soft)}[open]>summary::afte
 #rec{width:72px;height:72px;border-radius:50%;border:4px solid #fff;padding:6px}
 #rec i{display:block;width:100%;height:100%;border-radius:50%;background:#e5344a;transition:.2s}
 #rec.on i{border-radius:10px;transform:scale(.6)}
-#cam.rec #chips,#cam.rec .size{display:none}
+#lens{display:flex;gap:4px;justify-self:center;background:#170710b0;border-radius:22px;padding:3px}
+#lens button{min-height:40px;padding:0 16px;border-radius:20px;font-size:14px}
+#lens [aria-pressed=true]{background:var(--ink);color:#3a1018;font-weight:600}
+#cam.rec #chips,#cam.rec .size,#cam.rec #lens{display:none}
+#cam.rec:not(.peek) .sl,#cam.rec:not(.peek) #again,#cam.rec:not(.peek) #closeCam{display:none}
+#cam.rec #deck{background:none}#cam.rec.peek #deck{background:linear-gradient(#0000,#000c 30%)}
+#rec{grid-column:2}
 </style>
 <section id="shoot" hidden>
   <h2>Текст для суфлёра</h2>
@@ -158,6 +164,7 @@ summary::after{content:"+";font-size:24px;color:var(--soft)}[open]>summary::afte
   <div id="count" aria-live="assertive"></div>
   <div id="deck">
     <div id="camNote" role="status" hidden></div>
+    <div id="lens" role="group" aria-label="Камера"><button data-f="user">Фронтальная</button><button data-f="environment">Основная</button></div>
     <div id="chips" role="group" aria-label="Маски"></div>
     <label class="sl"><span>Скорость текста</span><output id="spo"></output><input type="range" id="speed" min="50" max="240" step="5"></label>
     <label class="sl size"><span>Размер текста</span><output id="fso"></output><input type="range" id="fsize" min="18" max="44"></label>

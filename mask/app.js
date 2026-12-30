@@ -220,12 +220,32 @@ async function liveLoop(){
     await new Promise(r=>requestAnimationFrame(r));
   }
 }
-let loop=Promise.resolve();
+let loop=Promise.resolve(), face='user';
+// exact: телефон обязан дать именно эту камеру; если такой нет (компьютер), берём любую
+async function getCam(f){
+  const audio={echoCancellation:false,noiseSuppression:false,autoGainControl:true}, size={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
+  try{ return await navigator.mediaDevices.getUserMedia({video:{...size,facingMode:{exact:f}},audio}); }
+  catch(e){ if(!/Overconstrained|NotFound/.test(e.name)) throw e; return navigator.mediaDevices.getUserMedia({video:{...size,facingMode:f},audio}); }
+}
+function showCam(f){ face=f; $('cam').classList.toggle('front',f==='user'); for(const b of $('lens').children) b.setAttribute('aria-pressed',b.dataset.f===f); $('camv').srcObject=stream; $('camv').play().catch(()=>0); }
+let switching=false;
+for(const b of $('lens').children) b.onclick=async()=>{
+  const f=b.dataset.f, was=face; if(f===face||switching||recorder||counting||!stream) return;
+  switching=true; $('rec').disabled=true; camNote('Переключаю камеру…'); stream.getTracks().forEach(t=>t.stop());
+  try{ stream=await getCam(f); showCam(f); camNote(''); }
+  catch(e){ console.error(e); try{ stream=await getCam(was); showCam(was); camNote('Эта камера не открылась'); }catch{ camNote('Камера не открылась. Закройте и откройте её снова'); } }
+  if(!live) stream?.getTracks().forEach(t=>t.stop()); eng?.reset(); $('rec').disabled=false; switching=false;
+};
+// при записи экран чистый; касание картинки ненадолго показывает скорость
+let peekT=0;
+const peek=()=>{ if(!recorder) return; $('cam').classList.add('peek'); clearTimeout(peekT); peekT=setTimeout(()=>$('cam').classList.remove('peek'),4000); };
+$('view').addEventListener('click',()=>{ if($('cam').classList.contains('peek')){ clearTimeout(peekT); $('cam').classList.remove('peek'); } else peek(); });
+$('deck').addEventListener('input',peek);
 $('openCam').onclick=async()=>{
   camMsg(''); $('openCam').disabled=true;
   try{
     if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder) throw Object.assign(new Error('no'),{name:'NotAllowedError'});
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+    stream=await getCam('user');
   }catch(e){
     $('openCam').disabled=false;
     camMsg(e.name==='NotFoundError'?'Камера или микрофон не найдены.':e.name==='NotReadableError'?'Камера занята другим приложением. Закройте его и попробуйте ещё раз.':'Нет доступа к камере или микрофону. Закройте приложение, откройте снова и нажмите «Разрешить».');
@@ -235,17 +255,17 @@ $('openCam').onclick=async()=>{
   $('tpt').textContent=$('txt').value.trim()||'Текста нет. Можно снимать и так.';
   y=0; run=false; fillRange($('speed')); fillRange($('fsize')); chips(); layout();
   while(busy) await new Promise(r=>setTimeout(r,20));
-  live=true; $('cam').prepend($('view')); $('camv').srcObject=stream; $('camv').play().catch(()=>0);
+  live=true; $('cam').prepend($('view')); showCam('user');
   lastT=performance.now(); raf=requestAnimationFrame(tick);
   try{ wake=await navigator.wakeLock?.request('screen'); }catch{}
-  try{ await engine(camNote); if(!recorder) camNote('Нажмите на красную кнопку: отсчёт, и текст пойдёт сам'); }
+  try{ await engine(camNote); if(!recorder) camNote('Нажмите на красную кнопку: отсчёт, и текст пойдёт сам. Во время записи коснитесь экрана, чтобы поменять скорость'); }
   catch(e){ console.error(e); camNote('Маска не загрузилась. Проверьте интернет'); }
   if(live) loop=liveLoop();
 };
 async function closeCam(){
   live=false; run=false; counting=0; $('count').textContent=''; cancelAnimationFrame(raf); await loop;
   stream?.getTracks().forEach(t=>t.stop()); stream=null; $('camv').srcObject=null; try{ wake?.release(); }catch{} wake=null;
-  $('stage').prepend($('view')); $('cam').hidden=true; $('cam').classList.remove('rec'); $('rec').classList.remove('on'); document.body.style.overflow=''; camNote('');
+  $('stage').prepend($('view')); $('cam').hidden=true; $('cam').classList.remove('rec','peek'); $('rec').classList.remove('on'); document.body.style.overflow=''; camNote('');
 }
 $('closeCam').onclick=async()=>{
   if(recorder){ const b=$('closeCam'); if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Удалить дубль?'; setTimeout(()=>{ delete b.dataset.sure; b.textContent='Закрыть'; },2500); return; }
